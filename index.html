@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>暖暖超市 · 价格查询系统</title>
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #FDF6E3 0%, #F5E6D3 50%, #F0DCC5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 16px 60px;
+        }
+
+        /* ===== Main Container ===== */
+        .container {
+            max-width: 880px;
+            width: 100%;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            text-align: center;
+            padding: 32px 20px 24px;
+            margin-bottom: 28px;
+            background: linear-gradient(135deg, #FFF9F0, #FFF3E6);
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(180, 120, 70, 0.12);
+            border: 1px solid rgba(210, 160, 110, 0.20);
+        }
+        .header-icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #7A4E2D;
+            letter-spacing: 1px;
+        }
+        .header h1 span {
+            color: #D4835A;
+        }
+        .header p {
+            color: #A67B5B;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        /* ===== Stats Bar ===== */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #FFFBF7;
+            border: 1px solid #EDDCCB;
+            border-radius: 14px;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #7A5A3E;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .stats-bar .count {
+            font-weight: 600;
+            color: #D4835A;
+        }
+        .btn-all {
+            background: linear-gradient(135deg, #E8A87C, #D4835A);
+            color: #fff;
+            border: none;
+            padding: 8px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 2px 8px rgba(212, 131, 90, 0.30);
+        }
+        .btn-all:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(212, 131, 90, 0.40);
+        }
+        .btn-all:active { transform: translateY(0); }
+
+        /* ===== Operations Panel ===== */
+        .panel {
+            background: #FFFBF7;
+            border-radius: 18px;
+            border: 1px solid #EDDCCB;
+            box-shadow: 0 6px 24px rgba(160, 110, 70, 0.08);
+            padding: 20px 24px 8px;
+            margin-bottom: 24px;
+        }
+
+        .op-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px dashed #F0E4D8;
+        }
+        .op-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .op-label {
+            font-size: 15px;
+            font-weight: 600;
+            color: #7A4E2D;
+            min-width: 44px;
+            flex-shrink: 0;
+        }
+        .op-label .op-icon {
+            margin-right: 3px;
+        }
+
+        .op-row input {
+            flex: 1 1 130px;
+            min-width: 90px;
+            padding: 9px 14px;
+            border: 1.5px solid #E5D3C2;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #FFFCF9;
+            color: #4A3520;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .op-row input:focus {
+            border-color: #D4835A;
+            box-shadow: 0 0 0 3px rgba(212, 131, 90, 0.15);
+        }
+        .op-row input::placeholder {
+            color: #C4A98E;
+        }
+
+        /* quick-tip hint */
+        .hint-tip {
+            font-size: 12px;
+            color: #C4A98E;
+            margin-left: 2px;
+            white-space: nowrap;
+        }
+        .hint-tip code {
+            background: #F5EDE4;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #A67B5B;
+        }
+
+        .op-btn {
+            padding: 9px 22px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            color: #fff;
+        }
+        .op-btn:hover { transform: translateY(-1px); }
+        .op-btn:active { transform: translateY(0); }
+
+        .btn-add    { background: linear-gradient(135deg, #7CB87C, #5DAE5D); box-shadow: 0 2px 8px rgba(93, 174, 93, 0.30); }
+        .btn-add:hover  { box-shadow: 0 4px 14px rgba(93, 174, 93, 0.40); }
+
+        .btn-query  { background: linear-gradient(135deg, #7A9FC4, #5A85B0); box-shadow: 0 2px 8px rgba(90, 133, 176, 0.30); }
+        .btn-query:hover { box-shadow: 0 4px 14px rgba(90, 133, 176, 0.40); }
+
+        .btn-modify { background: linear-gradient(135deg, #D4A54A, #C4923A); box-shadow: 0 2px 8px rgba(196, 146, 58, 0.30); }
+        .btn-modify:hover { box-shadow: 0 4px 14px rgba(196, 146, 58, 0.40); }
+
+        .btn-delete { background: linear-gradient(135deg, #D4837A, #C46A5A); box-shadow: 0 2px 8px rgba(196, 106, 90, 0.30); }
+        .btn-delete:hover { box-shadow: 0 4px 14px rgba(196, 106, 90, 0.40); }
+
+        /* ===== Message / Toast ===== */
+        .message-area {
+            padding: 6px 0 4px;
+            min-height: 40px;
+        }
+        .msg {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            animation: fadeSlide 0.3s ease;
+        }
+        .msg-success {
+            background: #EFF7E9;
+            color: #3D7A3D;
+            border: 1px solid #C8E0B8;
+        }
+        .msg-error {
+            background: #FDF0ED;
+            color: #A0453A;
+            border: 1px solid #F0C8C0;
+        }
+        .msg-info {
+            background: #F0F4FA;
+            color: #3D6A8A;
+            border: 1px solid #C0D4E8;
+        }
+        .msg-warn {
+            background: #FDF6E3;
+            color: #8A6A2D;
+            border: 1px solid #E8D4A0;
+        }
+
+        @keyframes fadeSlide {
+            0%   { opacity: 0; transform: translateY(-6px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Product Table ===== */
+        .table-wrapper {
+            background: #FFFBF7;
+            border-radius: 18px;
+            border: 1px solid #EDDCCB;
+            box-shadow: 0 6px 24px rgba(160, 110, 70, 0.08);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .table-wrapper.hidden { display: none; }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #FFF3E6, #FFEDDB);
+            border-bottom: 1px solid #EDDCCB;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .table-header .title-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .table-header h2 {
+            font-size: 17px;
+            color: #7A4E2D;
+        }
+        .table-header .filter-tag {
+            font-size: 12px;
+            background: #D4835A;
+            color: #fff;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .table-header .count-badge {
+            background: rgba(212, 131, 90, 0.20);
+            color: #7A4E2D;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 3px 14px;
+            border-radius: 20px;
+        }
+
+        .table-clear-filter {
+            font-size: 12px;
+            color: #A67B5B;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            border: none;
+            background: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .table-clear-filter:hover {
+            background: rgba(160, 110, 70, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead th {
+            background: #F8F0E8;
+            color: #6A4A2D;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            padding: 11px 20px;
+            border-bottom: 1px solid #EDDCCB;
+            letter-spacing: 0.3px;
+        }
+        tbody td {
+            padding: 11px 20px;
+            font-size: 14px;
+            color: #4A3520;
+            border-bottom: 1px solid #F2E5D8;
+            vertical-align: middle;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover {
+            background: #FDF8F2;
+        }
+        tbody tr.empty-row td {
+            text-align: center;
+            color: #C4A98E;
+            padding: 40px 20px;
+            font-size: 15px;
+        }
+
+        .price-tag {
+            font-weight: 600;
+            color: #D4835A;
+        }
+        .time-tag {
+            color: #A88B70;
+            font-size: 13px;
+        }
+        .category-tag {
+            display: inline-block;
+            background: #F5EDE4;
+            color: #7A5A3E;
+            font-size: 12px;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .category-tag.饮料   { background: #D4E8D4; color: #3D6A3D; }
+        .category-tag.零食   { background: #F5DCC8; color: #8A4A2D; }
+        .category-tag.日用品 { background: #C8D8E8; color: #2D5A7A; }
+        .category-tag.生鲜   { background: #E8D4C8; color: #7A4A2D; }
+        .category-tag.熟食   { background: #F0D0B0; color: #8A5A2D; }
+        .category-tag.酒水   { background: #E8C8C8; color: #7A3A3A; }
+
+        /* ===== Mode Badge ===== */
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 12px;
+            border-radius: 20px;
+            background: #F0E4D8;
+            color: #7A5A3E;
+        }
+        .mode-badge.server {
+            background: #D4E8D4;
+            color: #2D6A2D;
+        }
+        .mode-badge.local {
+            background: #F0E4D8;
+            color: #7A5A3E;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 660px) {
+            body { padding: 16px 10px 40px; }
+            .header { padding: 22px 16px 18px; }
+            .header h1 { font-size: 22px; }
+            .header-icon { font-size: 36px; }
+
+            .panel { padding: 14px 14px 4px; }
+            .op-row { flex-direction: column; align-items: stretch; gap: 5px; padding: 7px 0; }
+            .op-label { min-width: auto; font-size: 14px; }
+            .op-row input { flex: 1 1 auto; min-width: 0; }
+            .op-btn { text-align: center; padding: 10px 16px; }
+            .hint-tip { white-space: normal; }
+
+            .stats-bar { flex-direction: column; text-align: center; gap: 6px; }
+            thead th, tbody td { padding: 10px 12px; font-size: 13px; }
+            .table-header { padding: 12px 16px; flex-direction: column; text-align: center; }
+            .table-header .title-area { flex-wrap: wrap; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- ===== Header ===== -->
+        <header class="header">
+            <span class="header-icon">🏪</span>
+            <h1>暖暖超市 <span>·</span> 价格查询系统</h1>
+            <p>模糊搜索 · 分类管理 · 一目了然</p>
+        </header>
+
+        <!-- ===== Stats Bar ===== -->
+        <div class="stats-bar" id="statsBar">
+            <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="mode-badge local" id="modeBadge">💻 本地</span>
+                <span>📦 <span class="count" id="productCount">0</span> 件 · <span class="count" id="categoryCount">0</span> 个分类</span>
+            </span>
+            <button class="btn-all" id="btnShowAll">📋 查看全部商品</button>
+        </div>
+
+        <!-- ===== Operations Panel ===== -->
+        <div class="panel">
+
+            <!-- 新增商品 -->
+            <div class="op-row">
+                <span class="op-label"><span class="op-icon">➕</span>新增</span>
+                <input type="text" id="inputAddName" placeholder="商品名称（如：冰红茶500ml）" />
+                <input type="text" id="inputAddCategory" placeholder="分类（如：饮料）" />
+                <input type="number" id="inputAddPrice" placeholder="价格" step="0.01" min="0" />
+                <button class="op-btn btn-add" id="btnAdd">录入</button>
+                <span class="hint-tip">也可输入 <code>名称|分类|价格</code></span>
+            </div>
+
+            <!-- 查询商品 -->
+            <div class="op-row">
+                <span class="op-label"><span class="op-icon">🔍</span>查询</span>
+                <input type="text" id="inputQueryName" placeholder="商品名（模糊搜索）或 分类名" />
+                <button class="op-btn btn-query" id="btnQuery">查价</button>
+                <span class="hint-tip">搜索"冰红茶"列出所有冰红茶 · 输入"饮料"列出全部分类</span>
+            </div>
+
+            <!-- 修改价格 -->
+            <div class="op-row">
+                <span class="op-label"><span class="op-icon">✏️</span>修改</span>
+                <input type="text" id="inputModifyName" placeholder="商品完整名称" />
+                <input type="number" id="inputModifyPrice" placeholder="新价格" step="0.01" min="0" />
+                <button class="op-btn btn-modify" id="btnModify">更新</button>
+                <span class="hint-tip">需输入完整商品名</span>
+            </div>
+
+            <!-- 删除商品 -->
+            <div class="op-row">
+                <span class="op-label"><span class="op-icon">🗑️</span>删除</span>
+                <input type="text" id="inputDeleteName" placeholder="商品完整名称" />
+                <button class="op-btn btn-delete" id="btnDelete">移除</button>
+                <span class="hint-tip">需输入完整商品名</span>
+            </div>
+
+            <!-- Message area -->
+            <div class="message-area" id="messageArea"></div>
+        </div>
+
+        <!-- ===== Product Table ===== -->
+        <div class="table-wrapper hidden" id="tableWrapper">
+            <div class="table-header">
+                <div class="title-area">
+                    <h2 id="tableTitle">📋 全部商品清单</h2>
+                    <span class="filter-tag hidden" id="filterTag">筛选</span>
+                    <button class="table-clear-filter hidden" id="btnClearFilter">✕ 清除筛选</button>
+                </div>
+                <span class="count-badge" id="tableCount">0 件</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>商品名称</th>
+                        <th>分类</th>
+                        <th>价格</th>
+                        <th>最后更新时间</th>
+                    </tr>
+                </thead>
+                <tbody id="productTableBody">
+                    <tr class="empty-row">
+                        <td colspan="5">📭 暂无商品记录，请先录入商品</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ===== DOM refs =====
+            const $ = id => document.getElementById(id);
+
+            const inputAddName     = $('inputAddName');
+            const inputAddCategory = $('inputAddCategory');
+            const inputAddPrice    = $('inputAddPrice');
+            const inputQueryName   = $('inputQueryName');
+            const inputModifyName  = $('inputModifyName');
+            const inputModifyPrice = $('inputModifyPrice');
+            const inputDeleteName  = $('inputDeleteName');
+
+            const btnAdd     = $('btnAdd');
+            const btnQuery   = $('btnQuery');
+            const btnModify  = $('btnModify');
+            const btnDelete  = $('btnDelete');
+            const btnShowAll = $('btnShowAll');
+            const btnClearFilter = $('btnClearFilter');
+
+            const msgArea      = $('messageArea');
+            const statsCount   = $('productCount');
+            const catCount     = $('categoryCount');
+            const tableWrapper = $('tableWrapper');
+            const tableBody    = $('productTableBody');
+            const tableCount   = $('tableCount');
+            const tableTitle   = $('tableTitle');
+            const filterTag    = $('filterTag');
+            const modeBadge    = $('modeBadge');
+
+            // ===== Product Data (in-memory cache) =====
+            // { "商品名": { price: number, category: string, time: "ISO" } }
+            let products = {};
+
+            // Current filter mode: null = show all, 'category' or 'name'
+            let currentFilter = null;
+            let currentFilterValue = '';
+
+            // ===== Storage Abstraction =====
+            // 自动检测是否通过服务器访问
+            const STORAGE_KEY = 'nuannuan_products_v2';
+            const SERVER_API  = window.location.origin + '/api';
+
+            // 判断是否在服务器模式下
+            let isServerMode = false;
+
+            async function detectServerMode() {
+                try {
+                    const resp = await fetch(SERVER_API + '/health', { method: 'GET', cache: 'no-store' });
+                    if (resp.ok) {
+                        isServerMode = true;
+                        modeBadge.textContent = '🌐 同步';
+                        modeBadge.className = 'mode-badge server';
+                        console.log('[暖暖超市] ✅ 服务器同步模式');
+                    }
+                } catch {
+                    isServerMode = false;
+                    modeBadge.textContent = '💻 本地';
+                    modeBadge.className = 'mode-badge local';
+                    console.log('[暖暖超市] 💾 本地存储模式（双击打开）');
+                }
+            }
+
+            // ── 加载数据 ──
+            async function loadData() {
+                if (isServerMode) {
+                    try {
+                        const resp = await fetch(SERVER_API + '/products', { cache: 'no-store' });
+                        if (resp.ok) {
+                            const data = await resp.json();
+                            if (typeof data === 'object' && !Array.isArray(data) && data !== null) {
+                                products = data;
+                            } else {
+                                products = {};
+                            }
+                        } else {
+                            products = {};
+                        }
+                    } catch {
+                        products = {};
+                    }
+                } else {
+                    try {
+                        const raw = localStorage.getItem(STORAGE_KEY);
+                        if (raw) {
+                            products = JSON.parse(raw);
+                            if (typeof products !== 'object' || Array.isArray(products) || products === null) {
+                                products = {};
+                            }
+                        }
+                    } catch {
+                        products = {};
+                    }
+                }
+                // 兼容旧数据（无 category 字段）
+                Object.keys(products).forEach(k => {
+                    if (!products[k].category) products[k].category = '';
+                });
+            }
+
+            // ── 保存数据（全覆盖） ──
+            async function saveData() {
+                if (isServerMode) {
+                    try {
+                        await fetch(SERVER_API + '/products/sync', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ products })
+                        });
+                    } catch (e) {
+                        console.error('[暖暖超市] 同步失败', e);
+                    }
+                } else {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+                }
+            }
+
+            // ── 新增商品（服务端单独接口，避免并发覆盖） ──
+            async function apiAddProduct(name, item) {
+                if (isServerMode) {
+                    try {
+                        const resp = await fetch(SERVER_API + '/products/add', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name, item })
+                        });
+                        const result = await resp.json();
+                        return result;
+                    } catch (e) {
+                        return { success: false, error: '网络错误' };
+                    }
+                }
+                return { success: null }; // 本地模式用 saveData
+            }
+
+            // ── 修改商品 ──
+            async function apiModifyProduct(name, item) {
+                if (isServerMode) {
+                    try {
+                        const resp = await fetch(SERVER_API + '/products/modify', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name, item })
+                        });
+                        return await resp.json();
+                    } catch (e) {
+                        return { success: false, error: '网络错误' };
+                    }
+                }
+                return { success: null };
+            }
+
+            // ── 删除商品 ──
+            async function apiDeleteProduct(name) {
+                if (isServerMode) {
+                    try {
+                        const resp = await fetch(SERVER_API + '/products/delete', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name })
+                        });
+                        return await resp.json();
+                    } catch (e) {
+                        return { success: false, error: '网络错误' };
+                    }
+                }
+                return { success: null };
+            }
+
+            // ===== Helpers =====
+            function normalizeName(name) {
+                return name.trim();
+            }
+
+            function formatTime(isoStr) {
+                if (!isoStr) return '—';
+                try {
+                    const d = new Date(isoStr);
+                    const pad = n => String(n).padStart(2, '0');
+                    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+                } catch {
+                    return isoStr;
+                }
+            }
+
+            function nowISO() {
+                return new Date().toISOString();
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            function getCategories() {
+                const cats = new Set();
+                Object.values(products).forEach(p => {
+                    if (p.category) cats.add(p.category);
+                });
+                return [...cats].sort((a, b) => a.localeCompare(b, 'zh'));
+            }
+
+            // ===== Message Display =====
+            let msgTimer = null;
+
+            function showMessage(text, type = 'info') {
+                if (msgTimer) clearTimeout(msgTimer);
+                const iconMap = {
+                    success: '✅',
+                    error:   '❌',
+                    info:    'ℹ️',
+                    warn:    '⚠️',
+                };
+                msgArea.innerHTML = `<div class="msg msg-${type}"><span>${iconMap[type] || 'ℹ️'}</span><span>${text}</span></div>`;
+                msgTimer = setTimeout(() => {
+                    msgArea.innerHTML = '';
+                }, 5000);
+            }
+
+            // ===== Table Rendering =====
+            function updateStats() {
+                const keys = Object.keys(products);
+                statsCount.textContent = keys.length;
+                catCount.textContent = getCategories().length;
+            }
+
+            function renderTable(filteredKeys) {
+                const allKeys = Object.keys(products);
+
+                // Determine which keys to show
+                let keysToShow;
+                let isFiltered = false;
+                let filterDesc = '';
+
+                if (filteredKeys !== undefined) {
+                    keysToShow = filteredKeys;
+                    isFiltered = true;
+                } else {
+                    keysToShow = allKeys;
+                }
+
+                // Update table header
+                if (keysToShow.length === 0 && allKeys.length > 0) {
+                    // Filtered but no results
+                    tableBody.innerHTML = `<tr class="empty-row"><td colspan="5">🔍 没有匹配的商品</td></tr>`;
+                    tableWrapper.classList.remove('hidden');
+                    tableTitle.textContent = `📋 搜索结果`;
+                    filterTag.textContent = currentFilterValue;
+                    filterTag.classList.remove('hidden');
+                    btnClearFilter.classList.remove('hidden');
+                    tableCount.textContent = '0 件';
+                    updateStats();
+                    return;
+                }
+
+                if (allKeys.length === 0) {
+                    tableBody.innerHTML = `<tr class="empty-row"><td colspan="5">📭 暂无商品记录，请先录入商品</td></tr>`;
+                    tableWrapper.classList.add('hidden');
+                    updateStats();
+                    return;
+                }
+
+                // Sort
+                const sorted = keysToShow.slice().sort((a, b) => a.localeCompare(b, 'zh'));
+
+                let html = '';
+                sorted.forEach((name, idx) => {
+                    const item = products[name];
+                    const price = (typeof item.price === 'number') ? item.price.toFixed(2) : '—';
+                    const time = formatTime(item.time);
+                    const cat = item.category || '未分类';
+                    const catSafe = escapeHtml(cat);
+                    html += `<tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${escapeHtml(name)}</strong></td>
+                        <td><span class="category-tag">${catSafe}</span></td>
+                        <td><span class="price-tag">¥ ${price}</span></td>
+                        <td><span class="time-tag">${time}</span></td>
+                    </tr>`;
+                });
+
+                tableBody.innerHTML = html;
+
+                // Update header
+                if (isFiltered) {
+                    tableTitle.textContent = `🔍 搜索结果`;
+                    const catLabel = currentFilter === 'category' ? '分类：' : '关键词：';
+                    filterTag.textContent = catLabel + currentFilterValue;
+                    filterTag.classList.remove('hidden');
+                    btnClearFilter.classList.remove('hidden');
+                } else {
+                    tableTitle.textContent = `📋 全部商品清单`;
+                    filterTag.classList.add('hidden');
+                    btnClearFilter.classList.add('hidden');
+                }
+
+                tableCount.textContent = sorted.length + ' 件';
+                tableWrapper.classList.remove('hidden');
+                updateStats();
+            }
+
+            // ===== Core Operations =====
+
+            // --- 解析管道格式 "名称|分类|价格" ---
+            function parsePipeFormat(nameRaw, categoryRaw, priceRaw) {
+                let name = normalizeName(nameRaw);
+                let category = normalizeName(categoryRaw);
+                let price = parseFloat(priceRaw);
+
+                if (isNaN(price) && name && name.includes('|')) {
+                    const parts = name.split('|').map(s => s.trim());
+                    if (parts.length >= 3) {
+                        name = parts[0];
+                        category = parts[1];
+                        price = parseFloat(parts[2]);
+                        inputAddName.value = name;
+                        inputAddCategory.value = category;
+                        inputAddPrice.value = parts[2];
+                    } else if (parts.length === 2) {
+                        name = parts[0];
+                        price = parseFloat(parts[1]);
+                        inputAddName.value = name;
+                        inputAddPrice.value = parts[1];
+                    }
+                }
+                return { name, category, price };
+            }
+
+            // --- Add: supports both separate fields and "名称|分类|价格" format ---
+            async function addProduct(nameRaw, categoryRaw, priceRaw) {
+                let { name, category, price } = parsePipeFormat(nameRaw, categoryRaw, priceRaw);
+
+                if (!name) {
+                    showMessage('请输入商品名称', 'error');
+                    return false;
+                }
+
+                if (isNaN(price) || price < 0) {
+                    showMessage('请输入有效的价格（大于等于0的数字）', 'error');
+                    return false;
+                }
+
+                // 服务器模式：先调 API 检查并新增
+                if (isServerMode) {
+                    // 本地已有？先提示
+                    if (products[name]) {
+                        showMessage(`「${name}」已存在（当前价 ¥${products[name].price.toFixed(2)}，分类：${products[name].category || '未分类'}），如需修改请使用「修改」功能`, 'warn');
+                        return false;
+                    }
+                    const item = { price, category, time: nowISO() };
+                    const result = await apiAddProduct(name, item);
+                    if (!result.success) {
+                        if (result.error && result.error.includes('已存在')) {
+                            showMessage(result.error, 'warn');
+                        } else {
+                            showMessage(result.error || '录入失败，请重试', 'error');
+                        }
+                        await loadData(); // 重新加载最新数据
+                        renderTable();
+                        return false;
+                    }
+                    products[name] = item;
+                } else {
+                    if (products[name]) {
+                        showMessage(`「${name}」已存在（当前价 ¥${products[name].price.toFixed(2)}，分类：${products[name].category || '未分类'}），如需修改请使用「修改」功能`, 'warn');
+                        return false;
+                    }
+                    products[name] = { price, category, time: nowISO() };
+                    await saveData();
+                }
+
+                clearFilter();
+                renderTable();
+                showMessage(`✅ 已录入「${name}」→ ${category || '未分类'} ¥${price.toFixed(2)}`, 'success');
+                inputAddName.value = '';
+                inputAddCategory.value = '';
+                inputAddPrice.value = '';
+                inputAddName.focus();
+                return true;
+            }
+
+            // --- Query: fuzzy name match or category match ---
+            function queryProducts(input) {
+                const query = normalizeName(input);
+                if (!query) {
+                    showMessage('请输入要查询的商品名称或分类', 'error');
+                    return;
+                }
+
+                const allKeys = Object.keys(products);
+                if (allKeys.length === 0) {
+                    showMessage('📭 暂无商品，请先录入', 'info');
+                    return;
+                }
+
+                // 1. Try exact category match first
+                const exactCatKeys = allKeys.filter(k => products[k].category === query);
+                if (exactCatKeys.length > 0) {
+                    currentFilter = 'category';
+                    currentFilterValue = query;
+                    renderTable(exactCatKeys);
+                    showMessage(`📂 分类「${query}」共 ${exactCatKeys.length} 件商品`, 'success');
+                    inputQueryName.value = '';
+                    tableWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+
+                // 2. Try partial category match
+                const partialCatKeys = allKeys.filter(k =>
+                    products[k].category && products[k].category.includes(query)
+                );
+                if (partialCatKeys.length > 0) {
+                    currentFilter = 'category';
+                    currentFilterValue = query;
+                    renderTable(partialCatKeys);
+                    showMessage(`📂 包含「${query}」的分类，共 ${partialCatKeys.length} 件商品`, 'success');
+                    inputQueryName.value = '';
+                    tableWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+
+                // 3. Fuzzy name match (contains)
+                const nameKeys = allKeys.filter(k => k.includes(query));
+                if (nameKeys.length > 0) {
+                    currentFilter = 'name';
+                    currentFilterValue = query;
+                    renderTable(nameKeys);
+                    showMessage(`🔍 搜索「${query}」找到 ${nameKeys.length} 件商品`, 'success');
+                    inputQueryName.value = '';
+                    tableWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+
+                // 4. No results
+                showMessage(`⚠️ 未收录「${query}」，请确认名称/分类是否正确，或使用「新增」录入`, 'error');
+            }
+
+            // --- Modify (exact name needed) ---
+            async function modifyProduct(name, newPriceStr) {
+                name = normalizeName(name);
+                if (!name) {
+                    showMessage('请输入商品名称', 'error');
+                    return false;
+                }
+                const newPrice = parseFloat(newPriceStr);
+                if (isNaN(newPrice) || newPrice < 0) {
+                    showMessage('请输入有效的新价格（大于等于0的数字）', 'error');
+                    return false;
+                }
+
+                if (!products[name]) {
+                    showMessage(`「${name}」不存在，无法修改。请先使用「新增」录入`, 'error');
+                    return false;
+                }
+
+                const oldPrice = products[name].price;
+                const item = { ...products[name], price: newPrice, time: nowISO() };
+
+                if (isServerMode) {
+                    const result = await apiModifyProduct(name, item);
+                    if (!result.success) {
+                        showMessage(result.error || '修改失败，请重试', 'error');
+                        await loadData();
+                        renderTable();
+                        return false;
+                    }
+                }
+
+                products[name] = item;
+                await saveData();
+                clearFilter();
+                renderTable();
+                showMessage(`✏️ 已更新「${name}」价格：¥${oldPrice.toFixed(2)} → ¥${newPrice.toFixed(2)}`, 'success');
+                inputModifyName.value = '';
+                inputModifyPrice.value = '';
+                inputModifyName.focus();
+                return true;
+            }
+
+            // --- Delete (exact name needed) ---
+            async function deleteProduct(name) {
+                name = normalizeName(name);
+                if (!name) {
+                    showMessage('请输入要删除的商品名称', 'error');
+                    return;
+                }
+
+                if (!products[name]) {
+                    showMessage(`「${name}」不存在，无法删除`, 'error');
+                    return;
+                }
+
+                const price = products[name].price;
+                const cat = products[name].category || '未分类';
+
+                if (isServerMode) {
+                    const result = await apiDeleteProduct(name);
+                    if (!result.success) {
+                        showMessage(result.error || '删除失败，请重试', 'error');
+                        await loadData();
+                        renderTable();
+                        return;
+                    }
+                }
+
+                delete products[name];
+                await saveData();
+                clearFilter();
+                renderTable();
+                showMessage(`🗑️ 已移除「${name}」（${cat} ¥${price.toFixed(2)}）`, 'success');
+                inputDeleteName.value = '';
+            }
+
+            // --- Show All ---
+            function showAllProducts() {
+                const keys = Object.keys(products);
+                if (keys.length === 0) {
+                    showMessage('📭 暂无商品记录，请先录入商品', 'info');
+                    tableWrapper.classList.add('hidden');
+                    return;
+                }
+                clearFilter();
+                renderTable();
+                tableWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                showMessage(`📋 共 ${keys.length} 件商品，${getCategories().length} 个分类`, 'info');
+            }
+
+            // --- Clear Filter ---
+            function clearFilter() {
+                currentFilter = null;
+                currentFilterValue = '';
+                filterTag.classList.add('hidden');
+                btnClearFilter.classList.add('hidden');
+                tableTitle.textContent = `📋 全部商品清单`;
+            }
+
+            // ===== Event Listeners =====
+            btnAdd.addEventListener('click', async () => {
+                await addProduct(inputAddName.value, inputAddCategory.value, inputAddPrice.value);
+            });
+
+            btnQuery.addEventListener('click', () => {
+                queryProducts(inputQueryName.value);
+            });
+
+            btnModify.addEventListener('click', async () => {
+                await modifyProduct(inputModifyName.value, inputModifyPrice.value);
+            });
+
+            btnDelete.addEventListener('click', async () => {
+                await deleteProduct(inputDeleteName.value);
+            });
+
+            btnShowAll.addEventListener('click', showAllProducts);
+
+            btnClearFilter.addEventListener('click', () => {
+                clearFilter();
+                renderTable();
+                showMessage('📋 已清除筛选，显示全部商品', 'info');
+            });
+
+            // Enter key support
+            inputAddName.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnAdd.click(); });
+            inputAddCategory.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnAdd.click(); });
+            inputAddPrice.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnAdd.click(); });
+            inputQueryName.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnQuery.click(); });
+            inputModifyName.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnModify.click(); });
+            inputModifyPrice.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnModify.click(); });
+            inputDeleteName.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnDelete.click(); });
+
+            // ===== Init (async) =====
+            (async function init() {
+                // 先检测是否在服务器模式下
+                await detectServerMode();
+                // 再加载数据
+                await loadData();
+                renderTable();
+                if (Object.keys(products).length > 0) {
+                    showMessage(`📋 已加载 ${Object.keys(products).length} 件商品，${getCategories().length} 个分类`, 'info');
+                } else {
+                    if (isServerMode) {
+                        showMessage('👋 服务器已连接！手机和电脑可同步录入', 'info');
+                    } else {
+                        showMessage('👋 欢迎使用！试试输入「可乐|饮料|3.5」快速录入', 'info');
+                    }
+                }
+            })();
+
+        })();
+    </script>
+</body>
+</html>

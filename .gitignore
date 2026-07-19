@@ -1,0 +1,7 @@
+# 数据文件（用户录入的商品数据）
+products_data.json
+products_data_test.json
+
+# Python 缓存
+__pycache__/
+*.pyc
